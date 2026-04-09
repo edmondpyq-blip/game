@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數說國家成就 - 知識問答</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16 / 9;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cover {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #D81F26, #a81015);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .cover h1 {
+            font-size: clamp(24px, 5vw, 52px);
+            margin-bottom: 10px;
+        }
+
+        .cover p {
+            font-size: clamp(14px, 2vw, 20px);
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .start-btn {
+            padding: 16px 40px;
+            font-size: clamp(16px, 3vw, 22px);
+            background: #FFC72C;
+            color: #900;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            background: #ffd65c;
+        }
+
+        .quiz-box {
+            flex: 1;
+            padding: 5%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .progress {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: clamp(18px, 3vw, 28px);
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option {
+            padding: 18px;
+            background: #f7f8fa;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: clamp(16px, 2vw, 20px);
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: left;
+        }
+
+        .option:hover {
+            border-color: #D81F26;
+            background: #fff9f9;
+        }
+
+        .option.correct {
+            background: #e6f4e6;
+            border-color: #2E7D32;
+            color: #1b5e20;
+        }
+
+        .option.wrong {
+            background: #fdecea;
+            border-color: #c62828;
+            color: #b71c1c;
+        }
+
+        .tip {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eef5ff;
+            border-left: 4px solid #4285f4;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #333;
+            display: none;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #D81F26;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            display: none;
+            align-self: flex-end;
+        }
+
+        .result {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #D81F26, #a81015);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .result h2 {
+            font-size: clamp(24px, 5vw, 48px);
+            margin-bottom: 20px;
+        }
+
+        .result-score {
+            font-size: clamp(20px, 4vw, 36px);
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            padding: 14px 36px;
+            background: #FFC72C;
+            color: #900;
+            border: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .page.active {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="page cover active" id="coverPage">
+        <h1>數說國家成就</h1>
+        <p>數字裡的中國力量 · 知識問答遊戲</p>
+        <button class="start-btn" onclick="startGame()">開始答題</button>
+    </div>
+
+    <div class="page" id="quizPage">
+        <div class="quiz-box">
+            <div class="progress" id="progress">第 1 題 / 共 15 題</div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="tip" id="tip"></div>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">下一題</button>
+        </div>
+    </div>
+
+    <div class="page result" id="resultPage">
+        <h2>挑戰完成！</h2>
+        <div class="result-score" id="resultText"></div>
+        <button class="restart-btn" onclick="restartGame()">再來一次</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "中國高鐵營運里程穩居世界第幾？",
+            o: ["A. 第一", "B. 第二", "C. 第三", "D. 第四"],
+            a: 0,
+            t: "中國高鐵里程全球第一，是國家名片。"
+        },
+        {
+            q: "中國建成的世界最大單口徑射電望遠鏡是？",
+            o: ["A. 哈勃望遠鏡", "B. 天眼 FAST", "C. 韋伯望遠鏡", "D. 郭守敬望遠鏡"],
+            a: 1,
+            t: "FAST天眼是目前全球最大的射電望遠鏡。"
+        },
+        {
+            q: "中國GDP總量連續多年超過多少萬億元人民幣？",
+            o: ["A. 50 萬億", "B. 80 萬億", "C. 100 萬億", "D. 150 萬億"],
+            a: 2,
+            t: "中國經濟總量穩居世界第二位。"
+        },
+        {
+            q: "中國脫貧攻堅戰讓近多少人擺脫絕對貧困？",
+            o: ["A. 5000 萬", "B. 8000 萬", "C. 1 億左右", "D. 近 1 億"],
+            a: 3,
+            t: "近億人脫貧，是人類減貧史上的奇蹟。"
+        },
+        {
+            q: "北斗衛星導航系統是全球第幾大導航系統？",
+            o: ["A. 第一", "B. 第二", "C. 第三", "D. 第四"],
+            a: 2,
+            t: "北斗是全球第三大成熟衛星導航系統。"
+        },
+        {
+            q: "世界最長跨海大橋是？",
+            o: ["A. 港珠澳大橋", "B. 青島海灣大橋", "C. 杭州灣大橋", "D. 東海大橋"],
+            a: 0,
+            t: "港珠澳大橋被譽為橋樑界的珠穆朗瑪峰。"
+        },
+        {
+            q: "中國新能源汽車產銷量連續多少年全球第一？",
+            o: ["A. 3 年", "B. 5 年", "C. 8 年", "D. 10 年"],
+            a: 2,
+            t: "中國新能源產業規模領跑全球。"
+        },
+        {
+            q: "中國5G基地台占全球比例大約是？",
+            o: ["A. 30%", "B. 50%", "C. 60%以上", "D. 80%以上"],
+            a: 2,
+            t: "中國5G建設規模和速度世界領先。"
+        },
+        {
+            q: "中國糧食產量穩定在多少斤以上？",
+            o: ["A. 1 萬億斤", "B. 1.2 萬億斤", "C. 1.3 萬億斤", "D. 1.5 萬億斤"],
+            a: 2,
+            t: "糧食安全得到堅實保障。"
+        },
+        {
+            q: "中國特高壓輸電技術處於？",
+            o: ["A. 領先水平", "B. 跟跑水平", "C. 並行水平", "D. 起步水平"],
+            a: 0,
+            t: "特高壓是中國領跑世界的核心技術。"
+        },
+        {
+            q: "世界最大水利樞紐工程是？",
+            o: ["A. 小浪底", "B. 三峽大壩", "C. 葛洲壩", "D. 白鶴灘"],
+            a: 1,
+            t: "三峽工程綜合效益世界第一。"
+        },
+        {
+            q: "中國人工智慧專利數量位居世界？",
+            o: ["A. 第一", "B. 第二", "C. 第三", "D. 第四"],
+            a: 0,
+            t: "中國AI專利數量連續多年全球第一。"
+        },
+        {
+            q: "中國高速公路里程位居世界？",
+            o: ["A. 第一", "B. 第二", "C. 第三", "D. 第四"],
+            a: 0,
+            t: "高速公路里程全球第一，路網四通八達。"
+        },
+        {
+            q: "中國已成功發射多少艘神舟飛船？",
+            o: ["A. 10 艘以上", "B. 15 艘以上", "C. 20 艘左右", "D. 25 艘以上"],
+            a: 1,
+            t: "神舟系列不斷刷新中國航天高度。"
+        },
+        {
+            q: "中國可再生能源裝機占全球比例約？",
+            o: ["A. 20%", "B. 30%", "C. 40%以上", "D. 50%以上"],
+            a: 1,
+            t: "中國是全球可再生能源第一大國。"
+        }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+
+    const el = (id) => document.getElementById(id);
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        el(id).classList.add('active');
+    }
+
+    function startGame() {
+        current = 0;
+        score = 0;
+        renderQuestion();
+        showPage('quizPage');
+    }
+
+    function renderQuestion() {
+        const q = questions[current];
+        el('progress').innerText = `第 ${current+1} 題 / 共 ${questions.length} 題`;
+        el('question').innerText = q.q;
+        el('tip').style.display = 'none';
+        el('nextBtn').style.display = 'none';
+        answered = false;
+
+        const optBox = el('options');
+        optBox.innerHTML = '';
+
+        q.o.forEach((item, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = item;
+            btn.onclick = () => select(i, btn);
+            optBox.appendChild(btn);
+        });
+    }
+
+    function select(index, btn) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[current];
+        const all = document.querySelectorAll('.option');
+
+        all[q.a].classList.add('correct');
+        if (index !== q.a) {
+            btn.classList.add('wrong');
+        } else {
+            score++;
+        }
+
+        el('tip').innerText = q.t;
+        el('tip').style.display = 'block';
+        el('nextBtn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        current++;
+        if (current >= questions.length) {
+            showResult();
+            return;
+        }
+        renderQuestion();
+    }
+
+    function showResult() {
+        el('resultText').innerText = `你答對了 ${score} / ${questions.length} 題`;
+        showPage('resultPage');
+    }
+
+    function restartGame() {
+        showPage('coverPage');
+    }
+</script>
+</body>
+</html>
